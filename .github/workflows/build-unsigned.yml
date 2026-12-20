@@ -40,6 +40,7 @@ jobs:
           test ! -e MeloX/Features/Player/NowPlaying/Tablet/NowPlayingAdaptiveView.swift
           test ! -e MeloX/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift
 
+      # Build 9: iOS 27 Liquid Glass player sheet.
       - name: Apply Apple Music-style mini player patch
         shell: bash
         run: |
