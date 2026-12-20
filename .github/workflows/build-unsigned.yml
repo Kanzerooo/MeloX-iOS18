@@ -40,28 +40,13 @@ jobs:
           test ! -e MeloX/Features/Player/NowPlaying/Tablet/NowPlayingAdaptiveView.swift
           test ! -e MeloX/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift
 
-      - name: Patch mini player transition
+      - name: Apply Apple Music-style mini player patch
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("MeloX/App/ContentView.swift")
-          source = path.read_text()
-          targets = [
-              "                .transition(.move(edge: .bottom).combined(with: .opacity))\n",
-              "        .animation(.snappy(duration: 0.25), value: isMiniPlayerVisible(for: tab))\n",
-          ]
-          for target in targets:
-              if target not in source:
-                  raise SystemExit(f"missing expected line: {target!r}")
-              source = source.replace(target, "", 1)
-          assert ".transition(.move(edge: .bottom).combined(with: .opacity))" not in source
-          assert ".animation(.snappy(duration: 0.25), value: isMiniPlayerVisible(for: tab))" not in source
-          path.write_text(source)
-          print("Removed mini player show/hide transition and snappy animation")
-          PY
+          python3 .github/patch_miniplayer.py
+          grep -n "spring(response: 0.44" MeloX/App/ContentView.swift
+          grep -n "MiniPlayerExpandButtonStyle" MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift
 
       - name: Check Xcode and iOS SDK
         shell: bash
