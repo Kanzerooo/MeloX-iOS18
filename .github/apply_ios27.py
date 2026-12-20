@@ -1,5 +1,6 @@
 import base64
 import io
+import lzma
 import tarfile
 from pathlib import Path
 
@@ -23,3 +24,11 @@ with tarfile.open(fileobj=io.BytesIO(data), mode="r:xz") as archive:
             raise SystemExit(f"missing payload body: {name}")
         target.write_bytes(extracted.read())
         print(f"wrote {name} ({target.stat().st_size} bytes)")
+
+override = ROOT / "ios27_ContentView.b64"
+if override.exists():
+    raw = base64.b64decode("".join(override.read_text(encoding="utf-8").split()))
+    content = lzma.decompress(raw)
+    target = ROOT.parent / "MeloX/App/ContentView.swift"
+    target.write_bytes(content)
+    print(f"patched {target.name} ({len(content)} bytes)")
