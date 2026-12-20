@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOURCE_URL: https://aka.doubaocdn.com/s/bxmLVmPwFo
-  SOURCE_SHA256: e6a326ae5bce61bb143e383c52442dfdb912ae2d72f926992612dff09b697718
+  SOURCE_URL: https://aka.doubaocdn.com/s/t0g28pf5or
+  SOURCE_SHA256: c5fe7e64b3d9041523107c5e44c460fc447e4ae67d9b0678b4f58dfd650f7af6
 
 jobs:
   build-ios:
@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/ios18-source.zip" "${SOURCE_URL}"
+          curl -fL --connect-timeout 30 --max-time 900 --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/ios18-source.zip" "${SOURCE_URL}"
           echo "${SOURCE_SHA256}  $RUNNER_TEMP/ios18-source.zip" | shasum -a 256 -c -
           unzip -oq "$RUNNER_TEMP/ios18-source.zip" -d .
           chmod +x build_ios_unsigned.sh
@@ -39,6 +39,29 @@ jobs:
           test -f MeloX/Core/Compatibility/MeloxGlassCompat.swift
           test ! -e MeloX/Features/Player/NowPlaying/Tablet/NowPlayingAdaptiveView.swift
           test ! -e MeloX/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift
+
+      - name: Patch mini player transition
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("MeloX/App/ContentView.swift")
+          source = path.read_text()
+          targets = [
+              "                .transition(.move(edge: .bottom).combined(with: .opacity))\n",
+              "        .animation(.snappy(duration: 0.25), value: isMiniPlayerVisible(for: tab))\n",
+          ]
+          for target in targets:
+              if target not in source:
+                  raise SystemExit(f"missing expected line: {target!r}")
+              source = source.replace(target, "", 1)
+          assert ".transition(.move(edge: .bottom).combined(with: .opacity))" not in source
+          assert ".animation(.snappy(duration: 0.25), value: isMiniPlayerVisible(for: tab))" not in source
+          path.write_text(source)
+          print("Removed mini player show/hide transition and snappy animation")
+          PY
 
       - name: Check Xcode and iOS SDK
         shell: bash
