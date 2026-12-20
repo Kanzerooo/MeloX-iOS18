@@ -4,7 +4,10 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-payload = (ROOT / "ios27_payload.b64").read_text(encoding="utf-8")
+parts = sorted(ROOT.glob("ios27_payload_*.b64"), key=lambda p: int(p.stem.rsplit("_", 1)[1]))
+if not parts:
+    raise SystemExit("missing ios27 payload chunks")
+payload = "".join(part.read_text(encoding="utf-8") for part in parts)
 data = base64.b64decode("".join(payload.split()))
 with tarfile.open(fileobj=io.BytesIO(data), mode="r:xz") as archive:
     for member in archive.getmembers():
