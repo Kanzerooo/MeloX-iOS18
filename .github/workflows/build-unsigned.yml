@@ -48,6 +48,18 @@ jobs:
           grep -n "spring(response: 0.44" MeloX/App/ContentView.swift
           grep -n "MiniPlayerExpandButtonStyle" MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift
 
+      - name: Apply iOS 27 Liquid Glass player sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/apply_ios27.py
+          grep -n "PlayerSheetController" MeloX/App/ContentView.swift
+          grep -n "LiquidGlassSurface" MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift
+          grep -n "NowPlayingArtworkLocalFrameKey" MeloX/Features/Player/NowPlaying/NowPlayingView.swift
+          test -f MeloX/Features/Player/PlayerSheet/PlayerSheetController.swift
+          test -f MeloX/Features/Player/PlayerSheet/PlayerSheetOverlay.swift
+          test -f MeloX/Features/Player/PlayerSheet/LiquidGlassSurface.swift
+
       - name: Check Xcode and iOS SDK
         shell: bash
         run: |
