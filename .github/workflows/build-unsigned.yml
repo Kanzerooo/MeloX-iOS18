@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOURCE_URL: https://aka.doubaocdn.com/s/E059wKYAl6
-  SOURCE_SHA256: 53de3713dffd5e915c076aed57cd9319a8c3be24d2861d6cf58b5ba2dcd1dde7
+  SOURCE_URL: https://aka.doubaocdn.com/s/GEbFzHWzQV
+  SOURCE_SHA256: 874451ed5d5ed43905798783627456633a108061456958b7e225ba77494a7c51
 
 jobs:
   build-ios:
