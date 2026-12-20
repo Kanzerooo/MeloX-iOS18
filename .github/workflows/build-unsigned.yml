@@ -1,0 +1,112 @@
+name: Build MeloX iOS 18 unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ios18-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SOURCE_URL: https://aka.doubaocdn.com/s/UcyNjg1lVd
+  SOURCE_SHA256: f20637de71bf9023e576e771bb61ecac16c12cadb3e554773b4f9954aceab186
+
+jobs:
+  build-ios:
+    name: Build iOS 18 unsigned IPA
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download adapted iOS 18 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/ios18-source.zip" "${SOURCE_URL}"
+          echo "${SOURCE_SHA256}  $RUNNER_TEMP/ios18-source.zip" | shasum -a 256 -c -
+          unzip -oq "$RUNNER_TEMP/ios18-source.zip" -d .
+          chmod +x build_ios_unsigned.sh
+          echo "--- iOS deployment target:"
+          grep -n "IPHONEOS_DEPLOYMENT_TARGET" MeloX.xcodeproj/project.pbxproj | sort -u
+          test -f MeloX/Core/Compatibility/MeloxGlassCompat.swift
+          test ! -e MeloX/Features/Player/NowPlaying/Tablet/NowPlayingAdaptiveView.swift
+          test ! -e MeloX/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift
+
+      - name: Check Xcode and iOS SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode-select -p
+          xcodebuild -version
+          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: ${SDK_VERSION}"
+          SDK_MAJOR="${SDK_VERSION%%.*}"
+          if (( SDK_MAJOR < 26 )); then
+            echo "::error::This build needs Xcode 26+ (iOS 26 SDK), found ${SDK_VERSION}. Check the macOS runner image."
+            exit 1
+          fi
+
+      - name: Build unsigned IPA
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build
+          bash build_ios_unsigned.sh 2>&1 | tee build/build.log
+
+      - name: Upload unsigned IPA
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: MeloX-iOS18-unsigned-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            build/MeloX-iOS-no-watch-unsigned.ipa
+            build/MeloX-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: MeloX-iOS18-buildlog-${{ github.run_number }}-${{ github.run_attempt }}
+          path: build/build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish unsigned IPA to Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="ios18-build-${{ github.run_number }}-${{ github.run_attempt }}"
+          gh release create "$TAG" \
+            build/MeloX-iOS-no-watch-unsigned.ipa \
+            build/MeloX-iOS-unsigned.ipa \
+            --title "MeloX iOS 18 unsigned build ${{ github.run_number }} (iPhone XS)" \
+            --notes "Automatic cloud build for iOS 18+. Download MeloX-iOS-no-watch-unsigned.ipa and sign it with iTools (爱思助手) or Sideloadly." \
+            --prerelease \
+            --latest=false
+
+      - name: Publish build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="ios18-build-${{ github.run_number }}-${{ github.run_attempt }}-failed"
+          if [[ -f build/build.log ]]; then
+            gh release create "$TAG" build/build.log \
+              --title "MeloX iOS 18 build ${{ github.run_number }} FAILED log" \
+              --notes "Build failed. The xcodebuild log is attached as build.log." \
+              --prerelease \
+              --latest=false || true
+          fi
