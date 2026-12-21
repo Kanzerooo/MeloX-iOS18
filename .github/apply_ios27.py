@@ -34,10 +34,10 @@ if override.exists():
     target.write_bytes(content)
     print(f"patched {target.name} ({len(content)} bytes)")
 
-# Build 18 overlay: native SwiftUI spring motion, fixed root mini dock,
+# Build 19 overlay: native SwiftUI spring motion, fixed root mini dock,
 # full-window player overlay, lightweight morph preview, layered shadows,
-# and dark status bar/home indicator chrome.
-OVERLAY_URL = "https://aka.doubaocdn.com/s/KfwFs251C5"
+# and status bar chrome that preserves the app's real appearance underneath.
+OVERLAY_URL = "https://aka.doubaocdn.com/s/WvleE95Q0R"
 request = urllib.request.Request(
     OVERLAY_URL,
     headers={"User-Agent": "MeloX-build"},
@@ -59,16 +59,18 @@ with tarfile.open(fileobj=io.BytesIO(overlay), mode="r:xz") as archive:
         if extracted is None:
             raise SystemExit(f"missing overlay body: {name}")
         target.write_bytes(extracted.read())
-        print(f"build18 wrote {name} ({target.stat().st_size} bytes)")
+        print(f"build19 wrote {name} ({target.stat().st_size} bytes)")
 
 checks = {
     "MeloX/Features/Player/PlayerSheet/PlayerSheetController.swift": [
         "showsSharedMorphArtwork",
+        "prefersDarkChrome = false",
         "withAnimation(",
     ],
     "MeloX/Features/Player/PlayerSheet/PlayerSheetOverlay.swift": [
         "PlayerSheetPreview",
         "PlayerSheetTargetArtworkProbe",
+        "appColorScheme",
         "usesMaterial: false",
     ],
     "MeloX/Features/Player/NowPlaying/NowPlayingView.swift": [
@@ -77,6 +79,7 @@ checks = {
     "MeloX/App/ContentView.swift": [
         "showsPhoneFloatingMiniPlayer",
         "PlayerChromeState",
+        "appContentScheme",
     ],
     "MeloX/App/MeloXApp.swift": [
         "forcesDarkChrome",
@@ -86,5 +89,5 @@ for rel, needles in checks.items():
     text = (ROOT.parent / rel).read_text(encoding="utf-8")
     for needle in needles:
         if needle not in text:
-            raise SystemExit(f"build18 check missing {needle!r} in {rel}")
-print("build18 overlay applied and verified")
+            raise SystemExit(f"build19 check missing {needle!r} in {rel}")
+print("build19 overlay applied and verified")
