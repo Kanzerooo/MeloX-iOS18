@@ -34,10 +34,10 @@ if override.exists():
     target.write_bytes(content)
     print(f"patched {target.name} ({len(content)} bytes)")
 
-# Build 19 overlay: native SwiftUI spring motion, fixed root mini dock,
-# full-window player overlay, lightweight morph preview, layered shadows,
-# and status bar chrome that preserves the app's real appearance underneath.
-OVERLAY_URL = "https://aka.doubaocdn.com/s/WvleE95Q0R"
+# Build 20 overlay: opaque backdrop morph, GPU-transform shared artwork,
+# fast-fading docked capsule clone, and a pre-mounted NowPlayingView that is
+# cross-faded in before the opening spring settles (no view-swap hitch).
+OVERLAY_URL = "https://aka.doubaocdn.com/s/zhrz64eVV6"
 request = urllib.request.Request(
     OVERLAY_URL,
     headers={"User-Agent": "MeloX-build"},
@@ -59,19 +59,23 @@ with tarfile.open(fileobj=io.BytesIO(overlay), mode="r:xz") as archive:
         if extracted is None:
             raise SystemExit(f"missing overlay body: {name}")
         target.write_bytes(extracted.read())
-        print(f"build19 wrote {name} ({target.stat().st_size} bytes)")
+        print(f"build20 wrote {name} ({target.stat().st_size} bytes)")
 
 checks = {
     "MeloX/Features/Player/PlayerSheet/PlayerSheetController.swift": [
-        "showsSharedMorphArtwork",
+        "scheduleOpeningPreparation",
+        "revealsFullPlayer",
         "prefersDarkChrome = false",
         "withAnimation(",
     ],
     "MeloX/Features/Player/PlayerSheet/PlayerSheetOverlay.swift": [
-        "PlayerSheetPreview",
-        "PlayerSheetTargetArtworkProbe",
+        "PlayerSheetBackdropStyle",
+        "showsPreviewLayer",
+        "fullPlayerOpacity",
         "appColorScheme",
-        "usesMaterial: false",
+    ],
+    "MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift": [
+        "showsArtwork",
     ],
     "MeloX/Features/Player/NowPlaying/NowPlayingView.swift": [
         "embeddedSafeAreaInsets",
@@ -89,5 +93,5 @@ for rel, needles in checks.items():
     text = (ROOT.parent / rel).read_text(encoding="utf-8")
     for needle in needles:
         if needle not in text:
-            raise SystemExit(f"build19 check missing {needle!r} in {rel}")
-print("build19 overlay applied and verified")
+            raise SystemExit(f"build20 check missing {needle!r} in {rel}")
+print("build20 overlay applied and verified")
