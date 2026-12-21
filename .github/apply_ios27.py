@@ -37,7 +37,7 @@ if override.exists():
 # Build 20 overlay: opaque backdrop morph, GPU-transform shared artwork,
 # fast-fading docked capsule clone, and a pre-mounted NowPlayingView that is
 # cross-faded in before the opening spring settles (no view-swap hitch).
-OVERLAY_URL = "https://aka.doubaocdn.com/s/odUtrGB2Qt"
+OVERLAY_URL = "https://aka.doubaocdn.com/s/NskV62g5y4"
 request = urllib.request.Request(
     OVERLAY_URL,
     headers={"User-Agent": "MeloX-build"},
