@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOURCE_URL: https://aka.doubaocdn.com/s/59OTGR8MEV
-  SOURCE_SHA256: bd5db9ff737b8a6881087badb3765159fb9fd2bb2aa7246bb9593de24f2f57ba
+  SOURCE_URL: https://aka.doubaocdn.com/s/8UcVHYLD7d
+  SOURCE_SHA256: 3d4778702d16f85d59920400aa7cf8001a8f135cb52692adc7b708fda22d9775
 
 jobs:
   build-ios:
@@ -42,6 +42,8 @@ jobs:
           test ! -e MeloX/Features/Player/PlayerSheet/PlayerSheetController.swift
           grep -n "AppleMusicMiniPlayerSurface" MeloX/App/ContentView.swift
           grep -n "AppleMusicMiniPlayerStyle" MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift
+          grep -n "floatingMiniPlayerCard" MeloX/App/ContentView.swift
+          grep -n "showsPhoneFloatingMiniPlayer" MeloX/App/ContentView.swift
           grep -n "fullScreenCover" MeloX/App/ContentView.swift
           grep -n "matchedTransitionSource" MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift
 
