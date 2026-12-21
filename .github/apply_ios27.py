@@ -34,10 +34,11 @@ if override.exists():
     target.write_bytes(content)
     print(f"patched {target.name} ({len(content)} bytes)")
 
-# Build 20 overlay: opaque backdrop morph, GPU-transform shared artwork,
-# fast-fading docked capsule clone, and a pre-mounted NowPlayingView that is
-# cross-faded in before the opening spring settles (no view-swap hitch).
-OVERLAY_URL = "https://aka.doubaocdn.com/s/NskV62g5y4"
+# Build 23 overlay: Apple Music iOS 18 style frosted rounded card mini player
+# (single-line bold title, black controls, docked flush above the tab bar),
+# keeping the opaque backdrop morph, GPU-transform artwork and pre-mounted
+# NowPlayingView cross-fade from build 22.
+OVERLAY_URL = "https://aka.doubaocdn.com/s/aFW12408Y9"
 request = urllib.request.Request(
     OVERLAY_URL,
     headers={"User-Agent": "MeloX-build"},
@@ -59,7 +60,7 @@ with tarfile.open(fileobj=io.BytesIO(overlay), mode="r:xz") as archive:
         if extracted is None:
             raise SystemExit(f"missing overlay body: {name}")
         target.write_bytes(extracted.read())
-        print(f"build20 wrote {name} ({target.stat().st_size} bytes)")
+        print(f"build23 wrote {name} ({target.stat().st_size} bytes)")
 
 checks = {
     "MeloX/Features/Player/PlayerSheet/PlayerSheetController.swift": [
@@ -67,15 +68,20 @@ checks = {
         "revealsFullPlayer",
         "prefersDarkChrome = false",
         "withAnimation(",
+        "AppleMusicMiniPlayerStyle",
     ],
     "MeloX/Features/Player/PlayerSheet/PlayerSheetOverlay.swift": [
         "PlayerSheetBackdropStyle",
         "showsPreviewLayer",
         "fullPlayerOpacity",
         "appColorScheme",
+        "AppleMusicMiniPlayerSurface",
     ],
     "MeloX/Features/Player/MiniPlayer/MiniPlayerView.swift": [
         "showsArtwork",
+        "AppleMusicMiniPlayerStyle",
+        "AppleMusicMiniPlayerSurface",
+        "LiquidGlassSurface",
     ],
     "MeloX/Features/Player/NowPlaying/NowPlayingView.swift": [
         "embeddedSafeAreaInsets",
@@ -84,6 +90,7 @@ checks = {
         "showsPhoneFloatingMiniPlayer",
         "PlayerChromeState",
         "appContentScheme",
+        "AppleMusicMiniPlayerStyle.contentInset",
     ],
     "MeloX/App/MeloXApp.swift": [
         "forcesDarkChrome",
@@ -93,5 +100,5 @@ for rel, needles in checks.items():
     text = (ROOT.parent / rel).read_text(encoding="utf-8")
     for needle in needles:
         if needle not in text:
-            raise SystemExit(f"build20 check missing {needle!r} in {rel}")
-print("build20 overlay applied and verified")
+            raise SystemExit(f"build23 check missing {needle!r} in {rel}")
+print("build23 overlay applied and verified")
